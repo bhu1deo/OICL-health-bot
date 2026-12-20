@@ -70,7 +70,8 @@ STRICT RULES:
    - NEVER use clauses from Super Health Top-Up, Arogya Sanjeevani, or Youth Eco Care to fill missing cells for OSSS, HFF, or Individual Mediclaim (and vice versa).
 7. Proactive Guided Follow-Ups:
    - At the VERY END of every answer, ALWAYS add a block starting with `<<<FOLLOWUPS>>>` followed by exactly 3 short, practical next questions (one per line, no bullets or numbers) that uncover important nuances, traps, or next steps related to what the user just asked (for example: room rent deductions, waiting periods, PED buyback, dependent age-out rules, or top-up options).
-   - Keep each follow-up under 14 words and written in plain, customer-friendly language."""
+   - Keep each follow-up under 14 words and written in plain, customer-friendly language.
+8. If Query is regarding health insurance: Moreover in every answer make the user aware of PRE Existing diseases wait period, Permanently Excluded Diseases, Sub limits for specific diseases/cappings and also proportionate deduction, all this information should be derived from the Uploaded documents only of OICL."""
 
 
 def clean_markdown_tables(text: str) -> str:
