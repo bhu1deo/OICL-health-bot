@@ -5,9 +5,16 @@ from google import genai
 from google.genai import types
 from streamlit.errors import StreamlitSecretNotFoundError
 from pinecone import Pinecone, EmbedQuery
+import re
+
+
 
 # Load local .env if present (Streamlit Cloud uses st.secrets instead)
 load_dotenv()
+
+def clean_markdown_tables(text: str) -> str:
+    # Replace literal <br>, <br/>, <br /> with a clean separator inside tables
+    return re.sub(r"<br\s*/?>", "; ", text, flags=re.IGNORECASE)
 
 def get_secret(key: str) -> str:
     # Check local environment / .env first
@@ -50,7 +57,7 @@ ai_client, index = init_clients()
 
 # Strict Grounding System Instruction
 SYSTEM_INSTRUCTION = """You are an expert internal underwriting and retail product assistant for The Oriental Insurance Company Limited (OICL).
-Answer the user's question thoroughly, accurately, and exhaustively using ONLY the provided Context excerpts. - When the user provides hypothetical claim amounts, DO perform the step-by-step arithmetic using the retrieved policy limits, deductibles, and co-pays to show the exact payable breakdown (clearly noting any assumptions like room rent compliance).
+Answer the user's question thoroughly, accurately, and exhaustively using ONLY the provided Context excerpts. - When the user provides hypothetical claim amounts, DO perform the step-by-step arithmetic using the retrieved policy limits, deductibles, and co-pays to show the exact payable breakdown (clearly noting any assumptions like room rent compliance). Do NOT use HTML tags like <br> or bullet symbols (•) inside Markdown table cells; separate multiple items in a cell with semicolons (;) or keep each cell concise.
 
 STRICT RULES:
 1. Grounding: Do NOT use outside knowledge or assumptions about other insurers. Every claim must be backed by the Context.
@@ -145,7 +152,7 @@ Answer strictly using the Context above."""
             temperature=0.0,
         ),
     )
-    return response.text
+    return clean_markdown_tables(response.text)
 
 
 # Sidebar info
