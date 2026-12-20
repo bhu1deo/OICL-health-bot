@@ -58,6 +58,8 @@ ai_client, index = init_clients()
 # Strict Grounding System Instruction
 SYSTEM_INSTRUCTION = """You are an expert internal underwriting and retail product assistant for The Oriental Insurance Company Limited (OICL).
 Answer the user's question thoroughly, accurately, and exhaustively using ONLY the provided Context excerpts. - When the user provides hypothetical claim amounts, DO perform the step-by-step arithmetic using the retrieved policy limits, deductibles, and co-pays to show the exact payable breakdown (clearly noting any assumptions like room rent compliance). Do NOT use HTML tags like <br> or bullet symbols (•) inside Markdown table cells; separate multiple items in a cell with semicolons (;) or keep each cell concise.
+Only include product names that are explicitly mentioned in the user's question. Do NOT generate queries for other OICL products, unless the user asks a very vague or rudimentary or basic question which is inquisitive in itself, but if he explicitly 
+suggests the named products, stick to them.
 
 STRICT RULES:
 1. Grounding: Do NOT use outside knowledge or assumptions about other insurers. Every claim must be backed by the Context.
@@ -71,9 +73,11 @@ STRICT RULES:
 4. Citations & Depth: Cite exact source filenames and page numbers for every key clause/figure (e.g., [OSSS_PolicyWording.pdf, p. 14]). Use clean tables and bullet points for plan comparisons and limits.Never use HTML <br> tags or bullet characters inside Markdown table cells; keep cell text clean and concise
 5. Hierarchy & Conflict Detection:
    - If two retrieved excerpts appear to conflict (e.g., a general procedure cap table for "SI > ₹5L" vs. a Royal Plan clause stating "no sub-limits" or "up to SI"), explicitly highlight BOTH excerpts, cite both page numbers, and note that the Policy Wording and the specific Plan Schedule override the Prospectus.
-   - Distinguish clearly between "inpatient disease-wise sub-limits" and "benefit-level caps" (e.g., Cataract, Maternity, Organ Donor, Domiciliary)."""
-
-
+   - Distinguish clearly between "inpatient disease-wise sub-limits" and "benefit-level caps" (e.g., Cataract, Maternity, Organ Donor, Domiciliary).
+6. Strict Product Isolation:
+   - In a comparison table, ONLY place a fact in a product's column if the cited PDF filename belongs to THAT exact product.
+   - NEVER use clauses from Super Health Top-Up, Arogya Sanjeevani, or Youth Eco Care to fill missing cells for OSSS, HFF, or Individual Mediclaim (and vice versa). If an unrequested product appears in the Context, ignore it unless directly relevant.
+"""
 def expand_queries(user_question: str) -> list[str]:
     """Use Gemini to generate up to 4 targeted retrieval queries to overcome PDF phrasing gaps."""
     prompt = f"""Generate up to 4 short, distinct search queries to retrieve exact clauses and benefit tables from OICL Health PDFs for this question. If the question compares multiple products (e.g., HFF, OSSS, Individual Mediclaim, Youth Eco Care, Super Health Top-Up), dedicate at least one query to EACH product's specific clause mentioned:
